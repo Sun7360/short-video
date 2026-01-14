@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>热度榜 - 短视频智能推荐平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/custom.css">
+    <style>
+        .rank-item {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+            display: flex;
+            align-items: center;
+        }
+        .rank-num {
+            font-size: 20px;
+            font-weight: bold;
+            width: 40px;
+            text-align: center;
+            margin-right: 15px;
+        }
+        .rank-num.top3 rank-num {
+            color: #ff0000;
+        }
+        .rank-num.top3 rank-num:nth-child(2) {
+            color: #ff9900;
+        }
+        .rank-num.top3 rank-num:nth-child(3) {
+            color: #ffcc00;
+        }
+        .rank-cover {
+            width: 120px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 15px;
+        }
+        .rank-info {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+<!-- 导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href=" ">短视频推荐平台</a >
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="login.html">登录</a >
+            <a class="nav-link" href="user-center.html">个人中心</a >
+            <a class="nav-link active" href="hot-rank.html">热度榜</a >
+        </div>
+    </div>
+</nav>
+
+<!-- 主内容区 -->
+<div class="container mt-4">
+    <h3 class="mb-4">视频热度榜 TOP20</h3>
+    <div class="row">
+        <div class="col-8">
+            <!-- 热度榜列表 -->
+            <div id="rankList">
+                <!-- 由JS渲染榜单数据 -->
+            </div>
+        </div>
+        <div class="col-4">
+            <!-- 热度趋势图表 -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>近7天热度趋势</h5>
+                </div>
+                <div class="card-body">
+                    <div id="trendChart" style="width: 100%; height: 300px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="../js/main.js"></script>
+<script>
+    $(function() {
+        // 模拟热度榜数据
+        const mockRankData = [
+            { id: 1, title: '第五人格新角色实战教学', cover: '../assets/images/default-cover.jpg', author: '游戏解说员', playCount: 25000, likeCount: 6200, rank: 1 },
+            { id: 2, title: '零基础学前端开发', cover: '../assets/images/default-cover.jpg', author: '编程小课堂', playCount: 12000, likeCount: 3500, rank: 2 },
+            { id: 3, title: '短视频推荐算法原理', cover: '../assets/images/default-cover.jpg', author: '算法研究员', playCount: 8900, likeCount: 2800, rank: 3 },
+            { id: 4, title: '无畏契约新地图攻略', cover: '../assets/images/default-cover.jpg', author: '电竞解说', playCount: 7500, likeCount: 2200, rank: 4 },
+            { id: 5, title: 'Python爬虫实战教程', cover: '../assets/images/default-cover.jpg', author: '程序员小明', playCount: 6800, likeCount: 1900, rank: 5 }
+        ];
+
+        // 渲染热度榜列表
+        const rankList = $('#rankList');
+        mockRankData.forEach(item => {
+            const rankItem = `
+                    <div class="rank-item">
+                        <div class="rank-num ${item.rank <= 3 ? 'top3' : ''}">${item.rank}</div>
+                        <img src="${item.cover}" alt="${item.title}" class="rank-cover">
+                        <div class="rank-info">
+                            <h6><a href="video-play.html?id=${item.id}">${item.title}</a ></h6>
+                            <p class="text-muted mb-1">UP主：${item.author}</p >
+                            <p class="text-muted small">播放量：${item.playCount} | 点赞数：${item.likeCount}</p >
+                        </div>
+                    </div>
+                `;
+            rankList.append(rankItem);
+        });
+
+        // 初始化热度趋势图表
+        const trendChart = echarts.init(document.getElementById('trendChart'));
+        const trendOption = {
+            xAxis: { type: 'category', data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] },
+            yAxis: { type: 'value', name: '总热度' },
+            series: [{
+                type: 'line',
+                data: [12000, 15000, 18000, 16000, 22000, 28000, 30000],
+                smooth: true,
+                lineStyle: { color: '#0d6efd' }
+            }]
+        };
+        trendChart.setOption(trendOption);
+    });
+</script>
+</body>
+</html>

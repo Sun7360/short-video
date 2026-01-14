@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: short-movies
+  # 添加数据源配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/short_movie_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&nullCatalogMeansCurrent=true
+    username: root
+    password: 123456
+  kafka:
+    # Kafka集群地址（和Flume配置的bootstrap.servers一致）
+    bootstrap-servers: 127.0.0.1:9092
+    # 生产者配置
+    producer:
+      # 消息键的序列化方式
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # 消息值的序列化方式
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      # 消息发送确认机制（1表示leader确认接收即可）
+      acks: 1
+      # 重试次数
+      retries: 3
+      # 批量发送的大小
+      batch-size: 16384
+      # 缓冲区大小
+      buffer-memory: 33554432
+# 自定义Topic名称（和Flume配置的topics一致）
+kafka:
+  topic:
+    behavior: short_video_behavior_topic
+
+# springdoc配置： https://springdoc.org/properties.html
+# springdoc相关配置
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: alpha
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 短视频接口管理
+      paths-to-match: /**
+      packages-to-scan:
+        - com.example.shortmovies.controller
+  default-flat-param-object: true
+# knife4j接口文档配置
+knife4j:
+  enable: true
+  production: false
+  setting:
+    language: zh_cn
+

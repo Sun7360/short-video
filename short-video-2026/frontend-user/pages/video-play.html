@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频播放 - 短视频智能推荐平台</title>
+    <!-- 引入CDN资源 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/custom.css">
+    <style>
+        /* 视频播放容器样式 */
+        .video-player {
+            width: 100%;
+            height: 500px;
+            background-color: #000;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+        /* 评论区样式 */
+        .comment-item {
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<body>
+<!-- 导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href=" ">短视频推荐平台</a >
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="login.html">登录</a >
+            <a class="nav-link" href="user-center.html">个人中心</a >
+            <a class="nav-link" href="hot-rank.html">热度榜</a >
+        </div>
+    </div>
+</nav>
+
+<!-- 主内容区 -->
+<div class="container mt-4">
+    <div class="row">
+        <!-- 视频播放区（左侧） -->
+        <div class="col-8">
+            <!-- 替换为真实video标签，放在原位置（col-8容器内） -->
+            <div class="video-player" id="videoContainer">
+                <video id="videoPlayer" controls style="width:100%;height:100%;">
+                    <!-- 模拟视频地址，后续可通过JS动态替换为对应视频URL -->
+                    <source src="../assets/videos/test.mp4" type="video/mp4">
+                    你的浏览器不支持HTML5视频播放，请升级浏览器！
+                </video>
+            </div>
+
+            <!-- 视频信息 -->
+            <div class="mt-3">
+                <h3 id="videoTitle">短视频标题</h3>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span>UP主：<span id="videoAuthor">未知作者</span></span>
+                    <div>
+                        <button class="btn btn-outline-primary me-2" id="likeBtn">点赞(<span id="likeCount">0</span>)</button>
+                        <button class="btn btn-outline-secondary me-2" id="commentBtn">评论</button>
+                        <button class="btn btn-outline-success" id="shareBtn">转发</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 评论区 -->
+            <div class="mt-5">
+                <h4>评论区</h4>
+                <!-- 评论输入框 -->
+                <div class="mb-3">
+                    <textarea class="form-control" id="commentInput" rows="3" placeholder="说点什么..."></textarea>
+                    <button class="btn btn-primary mt-2" id="sendCommentBtn">发布评论</button>
+                </div>
+                <!-- 评论列表 -->
+                <div id="commentList">
+                    <!-- 评论由JS渲染 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 推荐视频侧边栏（右侧） -->
+        <div class="col-4">
+            <h5>猜你喜欢</h5>
+            <div id="recommendSidebar">
+                <!-- 推荐视频由JS渲染 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 引入JS库 -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/user-behavior.js"></script>
+<script src="../js/recommend.js"></script>
+<script src="../js/video-list.js"></script>
+<script>
+    // 页面加载后初始化
+    $(function() {
+        // 获取URL中的视频ID
+        const videoId = getUrlParam('id');
+        if (!videoId) {
+            alert('视频ID不存在！');
+            window.location.href = '../index.html';
+            return;
+        }
+        $('#videoId').text(videoId);
+
+
+
+        // 模拟视频信息（后续从接口获取）
+        const videoInfo = mockVideoList.find(item => item.id == videoId);
+        if (!videoInfo) {
+            alert('该视频不存在！');
+            window.location.href = '../index.html';
+            return;
+        }
+        $('#videoTitle').text(videoInfo.title);
+        $('#videoAuthor').text(videoInfo.author);
+        $('#likeCount').text(videoInfo.likeCount);
+
+        // 3. 新增：视频播放核心逻辑（放在这里）
+        const videoPlayer = document.getElementById('videoPlayer');
+        // 动态设置视频地址（根据视频信息加载对应视频）
+        videoPlayer.src = videoInfo.videoUrl;
+        // 可选：自定义播放交互（比如播放结束回调、进度监听）
+        videoPlayer.addEventListener('ended', function() {
+            alert('视频播放完毕！');
+        });
+
+        videoPlayer.addEventListener('timeupdate', function() {
+            // 实时获取播放进度（可用于显示进度百分比）
+            const progress = (videoPlayer.currentTime / videoPlayer.duration) * 100;
+            console.log('播放进度：' + Math.round(progress) + '%');
+        });
+
+        // 初始化评论列表
+        initCommentList(videoId);
+        // 初始化侧边栏推荐视频
+        initRecommendSidebar(videoId);
+
+        // 点赞按钮点击事件
+        $('#likeBtn').click(function() {
+            const currentLike = parseInt($('#likeCount').text());
+            $('#likeCount').text(currentLike + 1);
+            alert('点赞成功！');
+            // 调用用户行为埋点（后续对接后端）
+            request(`/video/like/${videoId}`, 'POST').catch(err => console.error(err));
+        });
+
+        // 发布评论按钮点击事件
+        $('#sendCommentBtn').click(function() {
+            const commentContent = $('#commentInput').val().trim();
+            if (!commentContent) {
+                alert('评论内容不能为空！');
+                return;
+            }
+            // 模拟发布评论接口
+            request(`/video/comment/${videoId}`, 'POST', { content: commentContent })
+                .then(res => {
+                    alert('评论发布成功！');
+                    $('#commentInput').val('');
+                    initCommentList(videoId); // 刷新评论列表
+                })
+                .catch(err => {
+                    alert('评论发布失败！');
+                    console.error(err);
+                });
+        });
+
+        // 转发按钮点击事件
+        $('#shareBtn').click(function() {
+            alert('转发功能已触发，可复制当前链接分享！');
+            // 模拟转发埋点
+            request(`/video/share/${videoId}`, 'POST').catch(err => console.error(err));
+        });
+    });
+
+    // 初始化评论列表
+    function initCommentList(videoId) {
+        // 模拟评论数据
+        const mockComments = [
+            { id: 1, user: '游客1', content: '讲得太详细了，谢谢UP主！', time: '2026-01-10' },
+            { id: 2, user: '游客2', content: '零基础表示能看懂，收藏了！', time: '2026-01-11' }
+        ];
+        const commentList = $('#commentList');
+        commentList.empty();
+        mockComments.forEach(comment => {
+            const commentItem = `
+                    <div class="comment-item">
+                        <h6>${comment.user} <small class="text-muted">${comment.time}</small></h6>
+                        <p>${comment.content}</p >
+                    </div>
+                `;
+            commentList.append(commentItem);
+        });
+    }
+
+    // 初始化侧边栏推荐视频
+    function initRecommendSidebar(videoId) {
+        // 调用推荐算法获取相关视频
+        const recommendList = getRecommendVideoList(1); // 模拟用户ID=1
+        const sidebar = $('#recommendSidebar');
+        sidebar.empty();
+        recommendList.forEach(video => {
+            if (video.id != videoId) { // 排除当前播放视频
+                const item = `
+                        <div class="card mb-2">
+                            < img src="${video.cover}" alt="${video.title}" class="card-img-top" style="height: 80px; object-fit: cover;">
+                            <div class="card-body p-2">
+                                <p class="card-text fs-6">${video.title}</p >
+                                <a href="video-play.html?id=${video.id}" class="btn btn-sm btn-outline-primary">播放</a >
+                            </div>
+                        </div>
+                    `;
+                sidebar.append(item);
+            }
+        });
+    }
+</script>
+</body>
+</html>
